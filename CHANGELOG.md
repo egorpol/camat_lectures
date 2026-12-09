@@ -7,6 +7,14 @@ instead of versioned, and the date is the day the change went live on the
 
 ## Unreleased
 
+## 2026-12-09
+
+### Fixed
+
+- Session 4, `04_class_edition`: the `Covered:` and `Uncovered:` summaries now list each
+  consecutive run of bars (such as *bars 1–4 and 24–26*) instead of collapsing non-contiguous
+  systems into one first–last range.
+
 ## 2026-11-26
 
 ### Added

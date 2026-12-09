@@ -870,7 +870,7 @@ def build_class_edition(context, rows, picked):
           f"{_short(context['coverage_csv'], context['project'])}.")
     if covered_bars:
         print(f"Covered: {len(merged_keys)} system{'s' if len(merged_keys) != 1 else ''}, "
-              f"{_bars(covered_bars)}.")
+              f"{_bar_ranges(covered_bars)}.")
     else:
         print("Covered: no systems merged yet.")
     print("A complete review sheet can still hold unresolved entries: it is not proof that the marks are right.")
@@ -1141,6 +1141,20 @@ def class_edition_for_camat(context):
     return copy_path
 
 
+def _bar_ranges(labels):
+    """'bars 1–4 and 24–26' for MEI bar labels: each run of consecutive bars is one range."""
+    numbers = sorted({int(n) for n in labels if str(n).isdigit()})
+    runs = []
+    for n in numbers:
+        if runs and n == runs[-1][1] + 1:
+            runs[-1][1] = n
+        else:
+            runs.append([n, n])
+    parts = [f"{a}–{b}" if a != b else str(a) for a, b in runs]
+    text = parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " and " + parts[-1]
+    return f"{'bar' if len(numbers) == 1 else 'bars'} {text}"
+
+
 def _measure_label(value):
     """Normalise a df_events Measure value to the MEI bar-number string."""
     if value is None or (isinstance(value, float) and pd.isna(value)):
@@ -1208,5 +1222,5 @@ def plot_marks_per_bar(context, df_events):
     print("Counts follow who restored what, not the music alone. "
           "Shaded bars belong to systems that were not merged into the class edition.")
     if uncovered:
-        print(f"Uncovered bars: {_bars([str(b) for b in sorted(set(uncovered), key=lambda n: int(n) if str(n).isdigit() else 0)])}.")
+        print(f"Uncovered: {_bar_ranges(uncovered)}.")
     return ax

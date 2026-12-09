@@ -1024,3 +1024,27 @@ def test_excerpt_opens_with_clef_in_force(H):
         assert tk.loadData(ET.tostring(excerpt, encoding="unicode"))
         assert _opening_clefs(tk.renderToSVG(1)) == clefs, (first, last)
     assert ET.tostring(root) == before  # the source tree is not touched
+
+
+def test_bar_ranges_and_noncontiguous_messages(class_run, H, capsys):
+    """_bar_ranges lists each consecutive run of bars, both directly and in Covered/Uncovered output."""
+    bar_ranges = H["_bar_ranges"]
+    assert bar_ranges(["1"]) == "bar 1"
+    assert bar_ranges(["1", "2", "3", "4"]) == "bars 1–4"
+    assert bar_ranges(["1", "2", "3", "4", "24", "25", "26"]) == "bars 1–4 and 24–26"
+    assert bar_ranges(["1", "2", "5", "10", "11"]) == "bars 1–2, 5 and 10–11"
+    assert bar_ranges([26, 24, 25, 2, 1, 2]) == "bars 1–2 and 24–26"
+
+    # class_run merges three non-contiguous systems: 42/1 (1–4), 42/3 (10–14), 42/5 (18–20).
+    ctx, rows, picked, _ = class_run
+    capsys.readouterr()
+    H["build_class_edition"](ctx, rows, picked)
+    build_out = capsys.readouterr().out
+    assert "Covered: 3 systems, bars 1–4, 10–14 and 18–20." in build_out
+
+    _, df_events = _camat_tables(H["class_edition_for_camat"](ctx))
+    capsys.readouterr()
+    assert H["plot_marks_per_bar"](ctx, df_events) is not None
+    plot_out = capsys.readouterr().out
+    assert "Uncovered: bars 5–9, 15–17 and 21–39." in plot_out
+
