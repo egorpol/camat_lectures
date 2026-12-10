@@ -22,13 +22,15 @@ Analysis Toolbox.
 | 1 | [Why encode music? From notation to machine-readable scores](https://egorpol.github.io/camat_lectures/sessions/01-why-encode-music/) | player-piano roll, one melody in seven formats, a facsimile-linked page, binary grids, an LLM writes ABC |
 | 2 | [Building an edition: the source and the notes](https://egorpol.github.io/camat_lectures/sessions/02-building-an-edition/) | laptop setup, the page and its bars in Schumann Op. 68 No. 10, OMR next to the scan, the score as SVG, linking bars to the scan, editing MEI live with Copilot |
 | 3 | [Building an edition: linking, editing, publishing](https://egorpol.github.io/camat_lectures/sessions/03-linking-and-editing/) | Grieg's *Vöglein* Op. 43 No. 4 in pairs: page images and bar boxes, linking bars to the pages, an edition on GitHub, the MEI header, restoring marks, peer review, a live edition page |
-| 4 | [The class edition, first analysis](https://egorpol.github.io/camat_lectures/sessions/04-publishing-and-analysis/) | the class edition and its coverage, CAMAT's two tables, piano rolls, notes and marks per bar, pitch, length and pitch-class counts, the bird call search, a finding on the live page |
+| 4 | [From MEI to analysis: tables, statistics and pattern search](https://egorpol.github.io/camat_lectures/sessions/04-publishing-and-analysis/) | parse any local or GitHub MEI into `df_pitch` and `df_events`, piano rolls and score highlighting, CAMAT statistics and markings per bar, binary-grid pattern search (Bach, Grieg, Buxtehude, Webern and your own edition) |
 
 Session 2 works on Schumann's *Fröhlicher Landmann*: its notebooks share one
 working folder (`schumann_edition_work`) next to them in
-`sessions/02-building-an-edition/notebooks/`. Sessions 3 and 4 work on Grieg's
-*Vöglein*: the session 3 notebooks create `grieg_edition_work`, and the
-session 4 notebooks find it in the session 3 folder.
+`sessions/02-building-an-edition/notebooks/`. Session 3 works on Grieg's
+*Vöglein* in `grieg_edition_work`. Session 4's three notebooks
+(`04_parse_mei.ipynb`, `04_statistics.ipynb`, `04_pattern_search.ipynb`) are
+self-contained and run on any local or GitHub MEI file as well as built-in
+examples from CAMAT's guides and recent talks.
 
 ## Get the notebooks
 
@@ -122,6 +124,12 @@ and model weights are fetched at runtime rather than committed.
 Sessions 3 and 4 use Maja Hartwig and Kristina Richts's encoding of Grieg's
 *Vöglein* from the same collection, unchanged, with the collection's
 [ECL-2.0 license](sessions/03-linking-and-editing/examples/grieg/LICENSE); the
-IMSLP scan of the Peters print (file 28165) is fetched at runtime.
+IMSLP scan of the Peters print (file 28165) is fetched at runtime. Session 4's
+notebooks also fetch Bach's *Ein feste Burg* from the MEI Sample Collection,
+Buxtehude's Op. I/4 and Op. II/3 sonatas from
+[DdT 1, vol. 11](https://github.com/egorpol/DdT_1_vol_11), and Webern's
+*Variations for Piano*, Op. 27, Movement II from
+[webern_op27](https://github.com/egorpol/webern_op27) (`v0.10.0`, CC BY 4.0 MEI
+encoding, for analytical plots only) at runtime.
 
 Changes are listed in [CHANGELOG.md](CHANGELOG.md).

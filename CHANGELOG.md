@@ -7,6 +7,28 @@ instead of versioned, and the date is the day the change went live on the
 
 ## Unreleased
 
+## 2026-12-10
+
+### Changed
+
+- Session 4, *From MEI to analysis: tables, statistics and pattern search*: replaced the
+  class-edition merge workflow (`04_class_edition` + Grieg-only `04_pattern_search`) with
+  three self-contained notebooks that run from any student's own local or GitHub MEI file
+  as well as built-in examples from CAMAT's guides and recent talks:
+  - `04_parse_mei`: parse MEI to `df_pitch` and `df_events`, inspect events and `xml_id`
+    links, draw piano rolls, filter a selection and highlight it back in Verovio.
+  - `04_statistics`: pitch, duration, pitch class, monophony check, successive transitions,
+    signed melodic intervals, pickup-aligned onset positions, markings per bar, plus custom
+    talk examples (declared-tonic scale degrees, Buxtehude Op. II/3 original staves vs.
+    DdT keyboard realization, Webern Op. 27 Movement II `df_pitch` joined with `df_events`).
+  - `04_pattern_search`: binary-grid search on any MEI (MIDI fixed, MIDI moving, Chroma),
+    hit inspection on grid overlays and Verovio scores, plus the Bach `D -> A -> D` chord
+    progression search, Buxtehude Op. I/4 Page 1 `16-16-4` motif search, optional
+    interactive `binary_matrix_designer()`, and optional `<annot>` finding export.
+- Replaced `helpers/grieg_analysis.py` and `helpers/grieg_search.py` (and their tests) with
+  `tools/notebooks/helpers/mei_analysis.py` and `tools/notebooks/test_mei_analysis.py`.
+- Updated the session 4 page, session 3 wrap-up, home page, navigation and README.
+
 ## 2026-12-09
 
 ### Fixed

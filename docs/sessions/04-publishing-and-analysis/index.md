@@ -1,152 +1,112 @@
-# 4. The class edition, first analysis
+# 4. From MEI to analysis: tables, statistics and pattern search
 
 Session 4 (double session, 2 × 90 minutes).
 
-In session 3 each pair restored the marks of one system of Grieg's *Vöglein* and published its edition as a live page. Today the class puts its work together and starts to read the music as data. In block 1 a notebook fetches every pair's edition from GitHub and joins the systems into one file, the *class edition*. A table shows who restored which system, and which systems nobody did. Then you take the first counts: notes per bar, a piano roll, the most common pitches and note lengths, and the marks in each bar. In block 2 you go back to your pair's own edition. The computer searches the piece for the bird call of bar 1, and you decide, by looking at the score and the print, which of its hits really are the call. One of them becomes your finding: a short note in your edition that your live page shows below the score.
+In session 3 you built an MEI edition linked to a printed scan, published it on GitHub, and started experimenting with your own editions. Today you turn an MEI file into data and run your first computational analyses with [CAMAT](https://github.com/egorpol/camat_v2). Three self-contained notebooks walk through the whole analysis pipeline:
+
+1. **Parse MEI to tables** (`04_parse_mei.ipynb`): read any MEI file into CAMAT's note table (`df_pitch`) and event table (`df_events`), draw piano rolls, and highlight a filtered selection back on the Verovio score.
+2. **Statistics** (`04_statistics.ipynb`): count pitches, note lengths, pitch classes, transitions, melodic intervals, metrical onset positions and markings per bar — and go beyond built-in plots with examples from our recent talks.
+3. **Pattern search** (`04_pattern_search.ipynb`): turn a score into a binary grid, search for a short figure at the printed pitch, at every pitch and across octaves, check each hit against the score, and optionally save a finding as an `<annot>` in MEI.
+
+Every notebook works on **your own MEI file** — either a local `.mei` file on your laptop or a GitHub link to your repository — as well as five ready-to-run examples from CAMAT's guides and our recent talks.
 
 !!! tip "Before the session"
-    Your edition from session 3 should be on GitHub, with its live page online. If it is not, finish session 3's homework first. Then get today's notebooks: in your folder `seminar-work`, run `python get_notebooks.py` again (on the cloud route, run your `get_notebooks.ipynb`). It adds the folder `04-publishing-and-analysis` and keeps everything you already have. Work where you finished session 3, and leave your session-3 folder where it is: today's notebooks find `grieg_edition_work` in the folder `03-linking-and-editing` next door. Your copy on GitHub is not enough, because the notebooks also use files that only that folder holds.
+    Have your `seminar` environment ready (`CAMAT: 0.2.8`, as in sessions 2–3), and keep your own `.mei` file or its GitHub link at hand (either your session-3 Grieg edition or an edition of your own piece). Get today's notebooks: in your folder `seminar-work`, run `python get_notebooks.py` again (on the cloud route, run your `get_notebooks.ipynb`). It adds the three notebooks in `04-publishing-and-analysis` and keeps everything you already have. If you ran `get_notebooks.py` earlier and already have an older `04_pattern_search.ipynb` (or `04_class_edition.ipynb`) in `04-publishing-and-analysis/`, delete or rename those old files first so the script fetches the updated `04_pattern_search.ipynb`.
 
-    To warm up, you can open `01_binary_grid.ipynb` from session 1 again: the search in block 2 works on the same kind of grid.
+    To warm up, you can open [`01_binary_grid.ipynb`](../01-why-encode-music/notebooks/01_binary_grid.ipynb) from session 1 again: notebook 3 searches on the same kind of grid.
 
 **By the end of the session you can**
 
-1. join the work of several pairs into one edition, and say which system came from which pair and which systems have no marks from the class;
-2. say why a count of marks depends on who restored what, and not only on the music;
-3. read a note table, a piano roll and a few simple counts, and say what each one can and cannot show;
-4. search a piece for a short figure, at the printed pitch and at every pitch, and follow a hit back to the score and the print;
-5. tell a repeat, a step of a sequence and a false hit apart, with a reason you can point to in the music;
-6. add a finding to your edition that points at the notes it is about, and see it on your live page.
+1. load your own local or GitHub MEI file (or an open corpus edition) into CAMAT and inspect `df_pitch` and `df_events`;
+2. follow an `xml_id` from a table row or an event back to its notes in the rendered score;
+3. read piano rolls and basic distributions (pitch, duration, pitch class, intervals, transitions, onset positions, markings per bar) and say what each one can and cannot show;
+4. explain why sequential statistics require a monophony check first, and why counts from `df_events` depend on what the edition encodes;
+5. search a score on a binary grid — at the printed pitch, at every pitch, and across octaves — and check hits against the score to separate repeats, transpositions, sequence steps and false hits;
+6. save a verified analytical finding back into an MEI file as an `<annot>` linked to the matched notes.
 
 **Today in short**
 
 | Part | When | Notebook |
 |---|---|---|
-| [1. The class list](#1-the-class-list) | block 1, first 10 minutes | [`04_class_edition.ipynb`](notebooks/04_class_edition.ipynb), part 1 |
-| [2. The class edition](#2-the-class-edition) | block 1 | [`04_class_edition.ipynb`](notebooks/04_class_edition.ipynb), parts 2–3 |
-| [3. Other versions, one system beside the print](#3-other-versions-one-system-beside-the-print) | block 1 | [`04_class_edition.ipynb`](notebooks/04_class_edition.ipynb), parts 4–5 |
-| [4. Counting notes and marks](#4-counting-notes-and-marks) | second half of block 1 | [`04_class_edition.ipynb`](notebooks/04_class_edition.ipynb), parts 6–7 |
-| [5. The bird call](#5-the-bird-call) | block 2, first 10 minutes | [`04_pattern_search.ipynb`](notebooks/04_pattern_search.ipynb), part 1 |
-| [6. Searching for the call](#6-searching-for-the-call) | block 2 | [`04_pattern_search.ipynb`](notebooks/04_pattern_search.ipynb), parts 2–3 |
-| [7. Sorting your hits](#7-sorting-your-hits) | block 2 | [`04_pattern_search.ipynb`](notebooks/04_pattern_search.ipynb), part 4 |
-| [8. Your finding on the live page](#8-your-finding-on-the-live-page) | end of block 2 | [`04_pattern_search.ipynb`](notebooks/04_pattern_search.ipynb), part 5 |
+| [1. Pointing CAMAT at your MEI](#1-pointing-camat-at-your-mei) | block 1, start | all three notebooks, section 1 |
+| [2. Parsing MEI into two tables](#2-parsing-mei-into-two-tables) | block 1, first half | [`04_parse_mei.ipynb`](notebooks/04_parse_mei.ipynb) |
+| [3. Statistics from `df_pitch` and `df_events`](#3-statistics-from-df_pitch-and-df_events) | block 1, second half | [`04_statistics.ipynb`](notebooks/04_statistics.ipynb) |
+| [4. Searching a score on a binary grid](#4-searching-a-score-on-a-binary-grid) | block 2, first half | [`04_pattern_search.ipynb`](notebooks/04_pattern_search.ipynb), parts 1–5 |
+| [5. Talk examples and closing the loop](#5-talk-examples-and-closing-the-loop) | block 2, second half | [`04_pattern_search.ipynb`](notebooks/04_pattern_search.ipynb), parts 6–8 |
 
-## 1. The class list
+## 1. Pointing CAMAT at your MEI
 
-At the end of session 3 you sent your teacher the link to your live page. From those links your teacher made a *class list*: one row per pair, with the page and the system you restored, your repository, and the commit to use. The commit fixes the version: what you change in your repository later does not change the class edition.
+Each of the three notebooks starts with the same cell, `MEI_SOURCE`. You can put any of three things there:
 
-When several pairs restored the same system, your teacher picked one version for the class edition: its row says `yes` under `use`. The other versions come back in part 3, as a comparison against the print.
+- **a local path** to an `.mei` file on your laptop, for example `"my_piece.mei"` or `"../03-linking-and-editing/grieg_edition_work/edition/mei/work.mei"`;
+- **a GitHub link** to an `.mei` file in a public repository — either the normal GitHub page (`https://github.com/OWNER/REPO/blob/main/mei/work.mei`) or a `raw.githubusercontent.com` link. CAMAT converts a GitHub page link automatically and caches the download so later runs are fast;
+- **one of five built-in example names** used in CAMAT's guides and our recent talks:
 
-Open `04_class_edition.ipynb` and run the setup cells at the top with Shift+Enter: the third one finds your folder `grieg_edition_work`. The next cell, `CLASS_LIST`, starts with one example row. Paste the whole list your teacher hands out between the triple quotes `"""`, with its first line of column names, in place of the example, and run the cell. The list holds your GitHub usernames, so it is shared in class only.
+| Key | Piece | Used in |
+|---|---|---|
+| `"bach"` | Bach, *Ein feste Burg ist unser Gott* (4-voice chorale) | CAMAT guides & Music Theory talk |
+| `"grieg"` | Grieg, *Vöglein*, Op. 43 No. 4 | Session 3 & Music Theory talk |
+| `"buxtehude_op2_03"` | Buxtehude, *Sonata in G minor*, Op. II No. 3 (BuxWV 261) | Buxtehude talk (*DdT* I/11) |
+| `"buxtehude_op1_04"` | Buxtehude, *Sonata in B-flat major*, Op. I No. 4 (BuxWV 255) | Buxtehude talk (*DdT* I/11) |
+| `"webern_op27_ii"` | Webern, *Variations for Piano*, Op. 27, Movement II | Music Theory talk (`webern_op27`) |
 
-## 2. The class edition
+The notebooks also list any `.mei` files sitting in your working folder or in a session-3 folder next door so you can copy a path straight into `MEI_SOURCE`.
 
-Each pair's `work.mei` holds the marks of one system. To count marks across the whole piece, they have to be in one file. The notebook:
+## 2. Parsing MEI into two tables
 
-1. downloads each pair's `work.mei` and review sheet from GitHub, as they were at the commit on the list. It keeps what it has downloaded: when you run it again, it only fetches what is still missing;
-2. starts from your own file as it was before you restored the marks, with its links to the pages (`edition/checkpoints/before-editing.mei`);
-3. copies each system's marks from the pair that restored it. First it checks that the notes in that pair's file are still those of the encoding: a pair whose notes changed is reported and left out. Marks outside a pair's own system, and other changes, are listed and not copied.
+Open [`04_parse_mei.ipynb`](notebooks/04_parse_mei.ipynb) and run it from top to bottom with Shift+Enter. Start with the default (`"bach"`), then switch `MEI_SOURCE` to your own edition.
 
-The result, `class-edition.mei`, goes into a new folder `class_edition` inside `grieg_edition_work`. It sits beside your repository `edition`, not inside it: it is the class's file, not your pair's, and it is not published.
+- **Two tables.** `parse_files` reads the MEI file through Verovio and returns `df_pitch` (one row per note, with tied notes counted once where the tie starts) and `df_events` (rests, barlines, clefs, dynamics, slurs, ties, articulations, lyrics, figured bass and editorial `<annot>` notes). Passing `parse_enharmonic=True` keeps written spelling such as F♯ vs. G♭ in `Pitch Enharmonic`.
+- **The `xml_id` bridge.** Every note row keeps the `xml:id` of its `<note>` in the MEI file. Events in `df_events` point to notes via `start_xml_id` and `end_xml_id` (and `plist` for `<annot>`). The notebook follows one note-linked event back to its notes in `df_pitch`.
+- **Piano roll and selection.** Draw the full piano roll (`PLOTTING_BACKEND = "plt"` for static plots or `"bokeh"` for interactive hover and zoom), count notes per bar, then narrow to a bar range and voice with `display_filtered_piano_roll`. The next cell highlights the exact same notes back on the rendered Verovio score.
 
-The *coverage table* has one row per system and says what happened to it:
+**Checkpoint:** your own MEI file (or a chosen example) parses into `df_pitch` and `df_events`, and you can highlight a filtered selection back on the score.
 
-- **merged**: the system's marks are in the class edition, from the pair named in the row, with the number of marks that pair added, changed or removed;
-- **gap**: no pair restored this system. It keeps only the marks the encoding already had;
-- a system that could not be used (not fetched, notes changed, several versions and none picked) says so.
+## 3. Statistics from `df_pitch` and `df_events`
 
-Above the table, the notebook says why a system could not be used, and lists any of a pair's changes that it did not copy.
+Open [`04_statistics.ipynb`](notebooks/04_statistics.ipynb). Like CAMAT's `df_statistics.ipynb`, it compares one short selection against the full piece across six built-in distributions, then adds markings per bar and three custom examples from our talks:
 
-The table also counts the entries on each pair's review sheet that have a decision. A complete sheet can still hold *unresolved* entries: a reviewed system is not yet a correct one.
+- **Pitch, duration and pitch class.** Compare the selection with the full piece using normalized shares. Compare `"Duration"` (one note segment) with `"Logical Duration"` (tied notes joined together), and compare MIDI pitch classes (C♯ and D♭ combined) with written enharmonic pitch classes (C♯ and D♭ kept apart).
+- **Monophony check before sequential counts.** Successive pitch transitions and signed melodic intervals (`+M2`, `-m2`, `P1`) only make sense when each voice plays one note at a time. `check_monophonic_input(..., by_voice=True)` tests each voice first: Bach's four-voice chorale passes on the full score, while a piano score such as Grieg's *Vöglein* passes only on a monophonic selection.
+- **Metrical onset positions.** `display_onset_position_histogram` aligns pickup and incomplete final bars from MEI metadata, and splits pieces with meter changes (such as Buxtehude's sonatas) into separate plots per meter.
+- **Markings per bar from `df_events`.** Count dynamics, slurs, articulations, hairpins and editorial notes per bar. Remember that `df_events` can only count what was encoded: missing marks look like zero marks.
+- **Examples from our talks (custom pandas questions):**
+    - **Declared-tonic scale degrees** (Music Theory talk): state the tonic explicitly (`DECLARED_TONIC`) and rotate the 12 pitch classes relative to it — no opaque key-finding heuristic.
+    - **Buxtehude Op. II/3** (Buxtehude talk): split `df_pitch` into Buxtehude's three original staves (Violino, Viola da gamba, Continuo) vs. *DdT*'s 1903 keyboard realization (staves 4–5) across all 13 written enharmonic pitch classes (both C♯ and D♭ appear).
+    - **Webern Op. 27, Movement II** (Music Theory talk): join `df_pitch` and `df_events` via `xml_id` to see the exact mirror symmetry around A4 (MIDI 69) across every articulation group, with encoded dynamics along the timeline.
 
-**Checkpoint:** everyone has the class edition and can say which systems came from which pair, and which have no marks from the class.
+**Checkpoint:** run the statistics notebook on your own edition (or an example), check whether it is monophonic per voice, and name one thing a plot shows and one thing it leaves out.
 
-## 3. Other versions, one system beside the print
+## 4. Searching a score on a binary grid
 
-Where several pairs restored the same system, the notebook lists how each other version differs from the picked one. Look up each difference in the print: which reading do you prefer, and why?
+Open [`04_pattern_search.ipynb`](notebooks/04_pattern_search.ipynb). Parts 1–5 search **your own MEI file** (or Grieg's *Vöglein* by default) for a passage you pick:
 
-Then choose a system that the coverage table calls merged, and put its page and system into the cell `show_class_system(GRIEG, 42, 1)` in place of `42` and `1`. The notebook draws its bars from the class edition, with the MEI bar numbers, and beside them the same bars of the page, cut out with your boxes from session 3. For each kind of mark that the coverage table names for that system, find one in the score and in the print.
+1. **Pick a query from the score.** Set `QUERY_MEASURES`, `QUERY_VOICES`, `QUERY_MAX_DURATION_QL` and `GRID_RESOLUTION` (`0.125` for thirty-second notes in Grieg; `0.25` for sixteenth notes in Bach or Buxtehude). On Grieg, bars 1–2 within `1.0` quarter-note length pick out the 10-note bird call across both hands (16 dark cells).
+2. **Search in three modes.** Compare **MIDI fixed** (`transpositions=[0]`, exact pitch), **MIDI moving** (`transpositions="all"`, every semitone shift), and **Chroma** (12 pitch classes folded across octaves). CAMAT draws a heatmap of the score at every placement and numbers the hits above `MIN_SCORE`.
+3. **Inspect hits on the grid and in the score.** Put any hit numbers into `INSPECT_HITS`: `plot_binary_query_match` overlays the shifted query on the host window (matched cells in pink, missing cells crossed in red, extra notes unpenalized), and `binary_match_sources` highlights the actual MEI notes in Verovio.
 
-## 4. Counting notes and marks
+A score counts filled cells, not music. A held chord fills the same occupancy cells as repeated short notes, and extra notes do not lower the score. Looking at the score decides whether a hit is a **repeat**, a **transposition**, a **sequence step** or a **false hit**.
 
-Open the class edition in CAMAT and work through the cells with your partner.
+**Checkpoint:** pick a motif in your own edition (or Grieg), run both fixed-pitch and every-pitch search, and inspect at least two hits in the Verovio score.
 
-- **Two tables.** `df_pitch` holds the notes. `df_events` holds rests, clefs and marks. Follow the slur in MEI bar 2 from the events table to the notes at its ends.
-- **Notes per bar.** Count the notes in each MEI bar. Where are the highest and the lowest note?
-- **Piano roll and selection.** Each note is a strip at its pitch, as long as the note lasts. Look at the whole piece, then pick the upper staff in MEI bars 1–4.
-- **Pitch, note length and pitch class.** Which pitches and note lengths come most often in the selection and in the whole piece? A pitch class counts notes such as C4 and C5 together.
-- **Marks per bar.** How many dynamics, slurs, hairpins and other marks sit in each MEI bar? Staccato dots and accents are not counted here. Bars of systems the class did not merge are shaded.
+## 5. Talk examples and closing the loop
 
-**Reading the numbers.** The plots count what is in the file. A gap keeps only the encoding's marks: *p* in bar 1, *pp* in bar 10, the staccato dots and the accents, the 8va line in bar 20. So a bar with many marks may simply belong to a system a pair restored. The counts describe the class's selection, not yet the whole piece.
+Parts 6–8 of [`04_pattern_search.ipynb`](notebooks/04_pattern_search.ipynb) bring in the other search workflows from CAMAT and our talks:
 
-**Question for block 2.** The bird call of bar 1 comes back later in the piece. How often? How exactly: with the same pitches and the same rhythm, or higher or lower? And can the computer tell a repeat from an imitation?
+- **Define a chord progression yourself (`D -> A -> D` on Bach, Music Theory talk & CAMAT's `chord_progression_search.ipynb`).** Write a three-chord query directly as MIDI pitches and compare **MIDI fixed**, **MIDI moving** and **Chroma** side-by-side, then inspect the top Chroma hit in the Verovio score.
+- **Buxtehude Op. I/4, Page 1 (`16-16-4` motif, Buxtehude talk).** Search bars 1–15 of the Violino part at every pitch (`min_score=0.75`): CAMAT finds the 6 motif returns (`+0 st` on F5 in bars 1, 2–3, 8; `-3 st` on D5 in bars 10, 13, 14) alongside 1 sustain shift and 2 partial hits (`0.83`) starting in bar 6 that you filter out by looking at the score.
+- **Optional: sketch a grid or write a finding back to MEI.** Open CAMAT's interactive `binary_matrix_designer()` to click/draw a pattern without typing code and search the score with your exported grid (`USE_DESIGNED_QUERY = True`), or set `RUN_SAVE_ANNOT = True` to write a verified hit into `<name>_annotated.mei` as an MEI `<annot type="finding" plist="#...">` linked to the matched notes.
 
-If you have time, follow one melodic line to see which pitches come next, how far they move and where notes start in each bar.
+## 6. Wrap-up
 
-## 5. The bird call
-
-`04_pattern_search.ipynb` works on your pair's own edition again, `edition/mei/work.mei`, with the bar numbers of session 3. Bar 1, the pickup, holds the start of the bird call: a quick figure of thirty-second notes in both hands that lands on an eighth note at the start of bar 2, ten notes in all. The notebook highlights it in the score; find it on the scan too.
-
-Three words for how a figure can come back:
-
-- a **repeat** brings it back with the same rhythm and the same intervals, the distances between its pitches;
-- a **transposition** moves all its pitches up or down by the same distance;
-- a **sequence** repeats its shape at new pitches, step by step. A step can keep the rhythm and the shape and still change some intervals.
-
-The search works on a grid, like the binary grid of session 1: each row is a pitch, each column is the length of a thirty-second note, and a dark cell means that the pitch is sounding. On the grid, the call's ten notes fill 16 dark cells. The search slides the call's grid along the piece and gives each place a *score*: the share of the call's dark cells that are dark there too. A score of 1.0 means all 16.
-
-## 6. Searching for the call
-
-- **At the printed pitch.** First the call's grid keeps its own pitch. One cell runs the search with CAMAT's own functions: `parse_files` reads your edition into `df_pitch`, a piano roll shows bars 1–5, and `search_binary_query` slides the call's grid along the piece. The search keeps the hits with a score of 0.75 or more. A *heatmap* shows the score at every place the grid was tried, with the hits as numbered circles. The next cell numbers them from the highest score down, and in the order of the piece where scores are equal. You follow hit 2 to the score and the scan.
-- **At every pitch.** Then the grid may move up and down by any number of *semitones* (a semitone is the step from one key of the piano to the next, black keys included). The notebook numbers the hits again, in a new table. New hits appear: one in bars 6–7 with a score of 1.0, and many with a score of 0.75, which fill 12 of the call's 16 cells. Some of them sound like the call, others do not. CAMAT's heatmap now has one row for each pitch shift.
-
-A score counts cells, not music. A held note fills the same cells as the same note repeated, and extra notes do not lower the score. Even a score of 1.0 only says that all the call's cells are filled.
-
-**Checkpoint:** you can find hit 2 and the hit in bars 6–7 in the score and on the scan, and read their scores and pitch shifts.
-
-## 7. Sorting your hits
-
-Your teacher gives your pair three hit numbers from the table *at every pitch*. Put them into `MY_HITS` in place of the three example numbers, and run the cell. If the notebook warned that your notes differ from the source, your numbers may point at other passages: check the bars with your teacher. For each hit, look at the score and the scan: follow the rhythm, the shape of the pitches and the landing note. CAMAT also lays the hit's grid next to the call's and marks the cells that are missing. Decide together which kind it is:
-
-- a **repeat**: the call again, with the same rhythm and intervals, at its own pitch or transposed;
-- a **sequence step**: one step of a sequence, the call's shape at new pitches with some intervals changed;
-- a **false hit**: the cells line up, but the music does something else.
-
-For each choice, give one reason that you can point to in the music.
-
-**Checkpoint:** each of your hits has a kind and a reason.
-
-## 8. Your finding on the live page
-
-Choose one of your three hits for your *finding*: a short note in your edition about this passage, which your live page shows below the score.
-
-1. Put its number into `MY_HIT` and run the cell. The notebook drafts a first sentence with the search facts: the bars, the pitch shift, and how many of the call's cells match. Check it against the score and the scan.
-2. In the next cell, put the kind into `MY_CATEGORY`: `"repeat"`, `"sequence-step"` or `"false-hit"`. In `MY_SENTENCE`, write one sentence of your own between the quotes: what does the search score miss in this passage?
-3. Run the cell. It saves both sentences in `work.mei`, linked to the matched notes. When you run it again, it replaces your finding and never adds a second one. Then it builds a test copy of your live page on your laptop. Go on when it prints a line starting with `✓ test build`; if a line starts with ✗, read it first.
-
-??? info "What does the notebook write into `work.mei`?"
-    An `<annot>`, MEI's element for a note by the editors, in the bar of the first matched note. Its attribute `label` holds the kind you chose. Its attribute `plist` lists the matched notes, each as `#` and the note's `xml:id`: the same kind of link as a bar's `facs` in session 3.
-
-Then publish it as in session 3: in VS Code, open the Source Control view of your `edition` folder, write the message *Add our finding*, click **Commit**, then **Sync Changes**. In your repository's **Actions** tab on GitHub, wait until the *Live page* run shows a green tick, after about a minute. The notebook's last cell checks that GitHub has your commit and that your live page shows the finding, and prints a link. If it says the page is not ready yet, wait a minute and run the cell again. On the page, below the score, click your finding under **Editorial notes**: its notes light up in the score. If the page still shows the old version, reload it with Ctrl+Shift+R (Cmd+Shift+R on a Mac).
-
-!!! note "Your finding is public"
-    Like everything in your repository, your finding can be read by anyone. Write it as a short note for a reader of the edition.
-
-**Checkpoint:** your live page lists your finding and lights up its notes.
-
-## 9. Wrap-up
-
-- Two pairs read their finding aloud and show its notes on their live page.
-- Joining the class's work needs a record of who did what: the coverage table. The counts are only as complete as that coverage.
-- A plot counts what is in the file. What a number means, you find out in the score and the print.
-- A search score says how many cells line up, not that the music is the same. You decided the kind of each hit by looking at the music.
-- A finding names its passage and says what the evidence does not show.
-
-**Extension:** the last box of `04_pattern_search.ipynb` gives one line to paste into a new cell. It searches across octaves: all Cs share one row, all C-sharps another, and so on. Which passages turn up when the octave no longer counts?
+- Two or three students show a table, plot or search hit from their own edition (or one of the talk examples).
+- Everything stays traceable through `xml_id`: from MEI to `df_pitch` / `df_events` to binary grids and back to the score and `<annot>`.
+- A number or a search score is an invitation to look at the score and the source, not a verdict on its own.
 
 **Homework**
 
-1. If you did not reach a checkpoint in class, finish that part at home. If it was your finding, commit and sync it, and check that your live page shows it.
+1. Run all three notebooks on your own edition (local `.mei` or GitHub link).
+2. Write down two short observations: one from `04_statistics.ipynb` (what a distribution shows and what your encoding might be missing) and one from `04_pattern_search.ipynb` (a query you picked and one hit you verified in the score).
 
 ## Notebooks
 
@@ -156,16 +116,18 @@ Then publish it as in session 3: in VS Code, open the Source Control view of you
 
 === "Cloud"
 
-    Your `get_notebooks.ipynb` copies them into `work/camat_lectures/04-publishing-and-analysis/`. Part 8 adds your finding to your pair's repository and needs VS Code to commit and sync: work on the laptop where you published your edition in session 3.
+    Your `get_notebooks.ipynb` copies them into `work/camat_lectures/04-publishing-and-analysis/`.
 
-Both notebooks work in your session-3 folder `grieg_edition_work`: the first adds the folder `class_edition`, the second adds your finding to `edition/mei/work.mei`.
+All three notebooks are self-contained and run from any local `.mei` file, public GitHub `.mei` link, or built-in example:
 
-- [`04_class_edition.ipynb`](notebooks/04_class_edition.ipynb){: download="04_class_edition.ipynb" }: parts 1–4. Downloads the pairs' files from GitHub when you run it.
-- [`04_pattern_search.ipynb`](notebooks/04_pattern_search.ipynb){: download="04_pattern_search.ipynb" }: parts 5–9.
+- [`04_parse_mei.ipynb`](notebooks/04_parse_mei.ipynb){: download="04_parse_mei.ipynb" }: parse MEI to `df_pitch` and `df_events`, inspect events, draw piano rolls, highlight selections in Verovio.
+- [`04_statistics.ipynb`](notebooks/04_statistics.ipynb){: download="04_statistics.ipynb" }: pitch, duration, pitch class, monophony check, transitions, melodic intervals, onset positions, markings per bar, plus the Bach, Buxtehude Op. II/3 and Webern Op. 27 talk examples.
+- [`04_pattern_search.ipynb`](notebooks/04_pattern_search.ipynb){: download="04_pattern_search.ipynb" }: binary-grid search on your own MEI (MIDI fixed, MIDI moving, Chroma), hit inspection in Verovio, plus the Bach `D -> A -> D` and Buxtehude Op. I/4 talk examples, interactive designer and optional `<annot>` export.
 - For the warm-up, from session 1: [`01_binary_grid.ipynb`](../01-why-encode-music/notebooks/01_binary_grid.ipynb){: download="01_binary_grid.ipynb" }.
 
 ## Sources
 
-- The print and the encoding are the same as in session 3: see [its sources](../03-linking-and-editing/index.md#sources).
-- The marks in the class edition come from the pairs' own repositories on GitHub, at the commits on the class list.
-- CAMAT's own guides: [reading an MEI file as tables](https://github.com/egorpol/camat_v2/blob/v0.2.8/notebooks/mei_parse_tables.ipynb), [searching with a binary grid](https://github.com/egorpol/camat_v2/blob/v0.2.8/notebooks/binary_pattern_search.ipynb) and [comparing searches in heatmaps](https://github.com/egorpol/camat_v2/blob/v0.2.8/notebooks/chord_progression_search.ipynb).
+- CAMAT's reference notebooks: [`mei_parse_tables.ipynb`](https://github.com/egorpol/camat_v2/blob/v0.2.8/notebooks/mei_parse_tables.ipynb), [`df_statistics.ipynb`](https://github.com/egorpol/camat_v2/blob/v0.2.8/notebooks/df_statistics.ipynb), [`binary_pattern_search.ipynb`](https://github.com/egorpol/camat_v2/blob/v0.2.8/notebooks/binary_pattern_search.ipynb), [`chord_progression_search.ipynb`](https://github.com/egorpol/camat_v2/blob/v0.2.8/notebooks/chord_progression_search.ipynb) and [`mei_annotate_selection.ipynb`](https://github.com/egorpol/camat_v2/blob/v0.2.8/notebooks/mei_annotate_selection.ipynb).
+- Bach, *Ein feste Burg ist unser Gott*, and Grieg, *Vöglein*, Op. 43 No. 4: [MEI Sample Collection](https://github.com/music-encoding/sample-encodings) (fetched at runtime).
+- Buxtehude, *Sonata in G minor*, Op. II No. 3 (BuxWV 261), and *Sonata in B-flat major*, Op. I No. 4 (BuxWV 255): CAMAT corpus edition [DdT 1, vol. 11](https://github.com/egorpol/DdT_1_vol_11) (fetched at runtime).
+- Webern, *Variations for Piano*, Op. 27, Movement II: CAMAT corpus edition [webern_op27](https://github.com/egorpol/webern_op27) (`v0.10.0`, CC BY 4.0 MEI encoding; fetched at runtime for analytical plots only).
